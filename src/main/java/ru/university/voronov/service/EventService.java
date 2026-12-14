@@ -27,13 +27,13 @@ public class EventService {
         check(updatedEvent);
 
         return eventRepository.getById(updatedEvent.getId())
-                .map(_ -> eventRepository.update(updatedEvent))
+                .map(event -> eventRepository.update(updatedEvent))
                 .orElseThrow(() -> new EventNotFoundException(updatedEvent.getId()));
     }
 
     public boolean deleteById(UUID id) {
         return eventRepository.getById(id)
-                .map(_ -> eventRepository.delete(id))
+                .map(event -> eventRepository.delete(id))
                 .orElseThrow(() -> new EventNotFoundException(id));
     }
 

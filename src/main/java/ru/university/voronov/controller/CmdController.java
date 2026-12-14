@@ -118,8 +118,8 @@ public class CmdController {
 
     private void createEvent() {
         int typeInt;
-        do {
-            System.out.println("Типы событий:\n1. День рождения;\n2. Встреча.\nВыберите тип события: ");
+        while (true) {
+            System.out.println("(Вы можете выйти командой \"quit\")\nТипы событий:\n1. День рождения;\n2. Встреча.\nВыберите тип события: ");
             String type = scanner.nextLine();
             try {
                 switch (type) {
@@ -131,6 +131,9 @@ public class CmdController {
                         typeInt = 2;
                         break;
 
+                    case "quit":
+                        return;
+
                     default:
                         System.out.println("Неверный ввод. Введите число, обозначающее нужный тип события");
                         continue;
@@ -140,12 +143,15 @@ public class CmdController {
                 continue;
             }
             break;
-        } while (true);
+        }
         System.out.println("Введите заголовок события: ");
         String title = scanner.nextLine();
         System.out.println("Введите имя человека, с которым связано событие: ");
         String name = scanner.nextLine();
         Date date = tryToGetDate();
+        if (date == null) {
+            return;
+        }
         System.out.println("Введите время начала события: ");
         String beginning = scanner.nextLine();
         System.out.println("Введите описание: ");
@@ -164,7 +170,11 @@ public class CmdController {
     }
 
     private void updateEvent() {
-        eventService.getById(tryToGetId())
+        UUID id = tryToGetId();
+        if (id == null) {
+            return;
+        }
+        eventService.getById(id)
                 .ifPresentOrElse(
                         this::updateThisEvent,
                         () -> System.out.println("Нет задачи с такой датой")
@@ -172,7 +182,10 @@ public class CmdController {
     }
 
     private void deleteEvent() {
-        eventService.deleteById(tryToGetId());
+        UUID id = tryToGetId();
+        if (id != null) {
+            eventService.deleteById(id);
+        }
     }
 
     private List<String> formatEvent(List<Event> events) {
@@ -204,8 +217,11 @@ public class CmdController {
     private UUID tryToGetId() {
         UUID id;
         while (true) {
-            System.out.println("Введите ID события: ");
+            System.out.println("(Вы можете выйти командой \"quit\")\nВведите ID события: ");
             String rawId = scanner.nextLine();
+            if (Objects.equals(rawId, "quit")) {
+                return null;
+            }
             try {
                 id = UUID.fromString(rawId);
                 break;
@@ -222,10 +238,14 @@ public class CmdController {
         if (message == null) message = "Введите дату события(гггг-мм-дд чч:мм): ";
         Date date;
         while (true) {
-            System.out.println(message);
-            String[] dates = scanner.nextLine().split(" ");
-            String rawDate = dates[0] + "T" + dates[1] + ":00Z";
+            System.out.println("(Вы можете выйти командой \"quit\")\n" + message);
+            String rawDates = scanner.nextLine();
+            if (Objects.equals(rawDates, "quit")) {
+                return null;
+            }
             try {
+                String[] dates = rawDates.split(" ");
+                String rawDate = dates[0] + "T" + dates[1] + ":00Z";
                 date = Date.from(Instant.parse(rawDate));
                 break;
             } catch (Exception e) {
@@ -244,6 +264,9 @@ public class CmdController {
         List<String> str = List.of("новый заголовок события", "новую дату", "новое имя", "новое время начала", "новое описание", "новый подарок");
         if (choices.contains("2")) {
             Date date = tryToGetDate("Введите новую дату.");
+            if (date == null) {
+                return;
+            }
             event.setDate(date);
             was = true;
         }

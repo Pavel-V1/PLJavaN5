@@ -9,7 +9,9 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.*;
 
 public class EventRepositoryDatabaseImpl implements EventRepository {
@@ -117,11 +119,10 @@ public class EventRepositoryDatabaseImpl implements EventRepository {
 
     @Override
     public Optional<List<Event>> getByDate(Date date) {
-        String[] str = date.toString().split(" ");
-        str[3] = "00:00:00";
-        Date date1 = Date.from(Instant.parse(Arrays.toString(str)));
-        str[3] = "23:59:59";
-        Date date2 = Date.from(Instant.parse(Arrays.toString(str)));
+        ZoneId zone = ZoneId.of("Europe/Moscow");
+        LocalDate localDate = date.toInstant().atZone(zone).toLocalDate();
+        Date date1 = Date.from(localDate.atStartOfDay(zone).toInstant());
+        Date date2 = Date.from(localDate.atTime(LocalTime.MAX).atZone(zone).toInstant());
 
         var query = String.format("SELECT * FROM event WHERE %s BETWEEN %s AND %s;", date, date1, date2);
 

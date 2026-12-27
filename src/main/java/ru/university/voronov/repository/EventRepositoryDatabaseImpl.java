@@ -109,7 +109,7 @@ public class EventRepositoryDatabaseImpl implements EventRepository {
              Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery(request)) {
 
-            return Optional.ofNullable(getEvent(resultSet));
+            return Optional.of(getEvent(resultSet));
         } catch (Exception e) {
             return Optional.empty();
         }
@@ -159,12 +159,12 @@ public class EventRepositoryDatabaseImpl implements EventRepository {
         String about = resultSet.getString("about");
         Event event;
         if (resultSet.getBoolean("isBirthday")) {
-            event = new Meeting(id, title, date, name, beginning, about);
-        } else {
             event = new Birthday(
                     id, title, date, name, beginning, about,
                     resultSet.getString("gift")
             );
+        } else {
+            event = new Meeting(id, title, date, name, beginning, about);
         }
         return event;
     }
